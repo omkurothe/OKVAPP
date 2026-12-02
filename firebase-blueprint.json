@@ -1,0 +1,480 @@
+{
+  "entities": {
+    "InstituteSettings": {
+      "title": "InstituteSettings",
+      "description": "Configuration profile for OK Vision Institute.",
+      "type": "object",
+      "properties": {
+        "instituteName": { "type": "string" },
+        "logoUri": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "activeSession": { "type": "string" },
+        "sessions": { "type": "array" },
+        "receiptPrefix": { "type": "string" },
+        "receiptFooter": { "type": "string" },
+        "idCardSubtitle": { "type": "string" },
+        "attendanceThreshold": { "type": "integer" },
+        "notifyFees": { "type": "boolean" },
+        "notifyAttendance": { "type": "boolean" },
+        "notifyExams": { "type": "boolean" },
+        "currencySymbol": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["instituteName", "activeSession", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Academic class from 1st to 12th with sections and batches.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "gradeNumber": { "type": "integer" },
+        "sections": { "type": "array" },
+        "batches": { "type": "array" },
+        "classroom": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "classTeacherName": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "gradeNumber", "academicSession", "createdAt", "updatedAt"]
+    },
+    "SubjectRecord": {
+      "title": "SubjectRecord",
+      "description": "Subject offered for a specific class and assigned teacher.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "className": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "maxMarks": { "type": "integer" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "className", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Complete coaching student record and admission profile.",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string" },
+        "fullName": { "type": "string" },
+        "dob": { "type": "string" },
+        "gender": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "guardianPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "batch": { "type": "string" },
+        "admissionDate": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "subjects": { "type": "array" },
+        "assignedTeacher": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "Completed", "Transferred"] },
+        "admissionHistory": { "type": "array" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentCode", "fullName", "className", "status", "createdAt", "updatedAt"]
+    },
+    "TeacherRecord": {
+      "title": "TeacherRecord",
+      "description": "Teacher or administrative staff member profile.",
+      "type": "object",
+      "properties": {
+        "employeeCode": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "qualification": { "type": "string" },
+        "specialization": { "type": "string" },
+        "assignedSubjects": { "type": "array" },
+        "assignedClasses": { "type": "array" },
+        "joiningDate": { "type": "string" },
+        "monthlySalary": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "On Leave", "Inactive"] },
+        "performanceNotes": { "type": "string" },
+        "roleName": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeCode", "fullName", "status", "createdAt", "updatedAt"]
+    },
+    "StaffLeaveRecord": {
+      "title": "StaffLeaveRecord",
+      "description": "Leave request or approved leave entry for staff.",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "fromDate": { "type": "string" },
+        "toDate": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "teacherName", "fromDate", "toDate", "status", "createdAt", "updatedAt"]
+    },
+    "StaffRoleRecord": {
+      "title": "StaffRoleRecord",
+      "description": "Role-based permission template for future staff accounts.",
+      "type": "object",
+      "properties": {
+        "roleName": { "type": "string" },
+        "description": { "type": "string" },
+        "permissions": { "type": "array" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleName", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance entry for a student or staff member with edit history.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["Student", "Staff"] },
+        "date": { "type": "string" },
+        "className": { "type": "string" },
+        "batch": { "type": "string" },
+        "personId": { "type": "string" },
+        "personName": { "type": "string" },
+        "status": { "type": "string", "enum": ["Present", "Absent", "Leave"] },
+        "remarks": { "type": "string" },
+        "editHistory": { "type": "array" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "date", "personId", "personName", "status", "createdAt", "updatedAt"]
+    },
+    "FeeStructureRecord": {
+      "title": "FeeStructureRecord",
+      "description": "Class-wise fee structure definition.",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["Monthly", "Quarterly", "Half-Yearly", "Annual"] },
+        "tuitionFee": { "type": "integer" },
+        "admissionFee": { "type": "integer" },
+        "examFee": { "type": "integer" },
+        "otherFee": { "type": "integer" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["className", "academicSession", "frequency", "tuitionFee", "createdAt", "updatedAt"]
+    },
+    "StudentFeePlan": {
+      "title": "StudentFeePlan",
+      "description": "Assigned fee plan for an individual student with concessions and due dates.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentCode": { "type": "string" },
+        "className": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "planTitle": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["Monthly", "Quarterly", "Half-Yearly", "Annual"] },
+        "baseAmount": { "type": "integer" },
+        "admissionFee": { "type": "integer" },
+        "extraCharges": { "type": "integer" },
+        "discountAmount": { "type": "integer" },
+        "concessionReason": { "type": "string" },
+        "totalPayable": { "type": "integer" },
+        "paidAmount": { "type": "integer" },
+        "dueDate": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "className", "planTitle", "totalPayable", "paidAmount", "dueDate", "createdAt", "updatedAt"]
+    },
+    "FeePaymentRecord": {
+      "title": "FeePaymentRecord",
+      "description": "Manually recorded fee payment transaction and receipt data.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string" },
+        "feePlanId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentCode": { "type": "string" },
+        "className": { "type": "string" },
+        "amount": { "type": "integer" },
+        "paymentDate": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Other"] },
+        "referenceNo": { "type": "string" },
+        "remarks": { "type": "string" },
+        "collectedBy": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNumber", "feePlanId", "studentId", "studentName", "amount", "paymentDate", "paymentMethod", "createdAt", "updatedAt"]
+    },
+    "ExamRecord": {
+      "title": "ExamRecord",
+      "description": "Examination schedule and subject configuration.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "examType": { "type": "string", "enum": ["Unit Test", "Monthly Test", "Half-Yearly", "Annual"] },
+        "className": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "subjects": { "type": "array" },
+        "maxMarksPerSubject": { "type": "integer" },
+        "passPercent": { "type": "integer" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "examType", "className", "startDate", "maxMarksPerSubject", "createdAt", "updatedAt"]
+    },
+    "ExamMarkRecord": {
+      "title": "ExamMarkRecord",
+      "description": "Student marks entry for an examination.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examTitle": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentCode": { "type": "string" },
+        "className": { "type": "string" },
+        "subjectMarks": { "type": "object" },
+        "maxMarksPerSubject": { "type": "integer" },
+        "absentFlag": { "type": "boolean" },
+        "remarks": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "studentId", "studentName", "className", "createdAt", "updatedAt"]
+    },
+    "HomeworkRecord": {
+      "title": "HomeworkRecord",
+      "description": "Class and subject homework assignment.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "assignedDate": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "instructions": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentUri": { "type": "string" },
+        "completedStudentIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["Open", "Completed", "Closed"] },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "className", "subjectName", "dueDate", "status", "createdAt", "updatedAt"]
+    },
+    "StudyMaterialRecord": {
+      "title": "StudyMaterialRecord",
+      "description": "Study notes, worksheets, question papers, or reference documents.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Notes", "Worksheet", "Question Paper", "Reference"] },
+        "className": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "description": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileUri": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "uploadDate": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "className", "subjectName", "createdAt", "updatedAt"]
+    },
+    "LibraryBookRecord": {
+      "title": "LibraryBookRecord",
+      "description": "Library book inventory item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "isbn": { "type": "string" },
+        "category": { "type": "string" },
+        "className": { "type": "string" },
+        "shelfLocation": { "type": "string" },
+        "totalCopies": { "type": "integer" },
+        "availableCopies": { "type": "integer" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "author", "totalCopies", "availableCopies", "createdAt", "updatedAt"]
+    },
+    "LibraryIssueRecord": {
+      "title": "LibraryIssueRecord",
+      "description": "Library book circulation issue and return record.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "bookTitle": { "type": "string" },
+        "borrowerType": { "type": "string", "enum": ["Student", "Staff"] },
+        "borrowerId": { "type": "string" },
+        "borrowerName": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "returnDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Issued", "Returned"] },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "bookTitle", "borrowerName", "issueDate", "dueDate", "status", "createdAt", "updatedAt"]
+    },
+    "TimetableEntryRecord": {
+      "title": "TimetableEntryRecord",
+      "description": "Weekly class and teacher lecture schedule entry.",
+      "type": "object",
+      "properties": {
+        "dayOfWeek": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "className": { "type": "string" },
+        "batch": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "classroom": { "type": "string" },
+        "status": { "type": "string", "enum": ["Scheduled", "Cancelled", "Rescheduled"] },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dayOfWeek", "startTime", "endTime", "className", "subjectName", "status", "createdAt", "updatedAt"]
+    },
+    "CalendarEventRecord": {
+      "title": "CalendarEventRecord",
+      "description": "Academic calendar event, holiday, exam date, or schedule notice.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["Exam", "Holiday", "Event", "Schedule Change", "Academic Date"] },
+        "date": { "type": "string" },
+        "endDate": { "type": "string" },
+        "className": { "type": "string" },
+        "description": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "date", "createdAt", "updatedAt"]
+    },
+    "AnnouncementRecord": {
+      "title": "AnnouncementRecord",
+      "description": "Institute notice with WhatsApp-ready shareable text.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["General", "Class Notice", "Examination", "Holiday", "Fee Reminder"] },
+        "targetClass": { "type": "string" },
+        "message": { "type": "string" },
+        "publishedDate": { "type": "string" },
+        "whatsappReadyText": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "message", "publishedDate", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Institute operational expense or staff salary payment.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Salary", "Electricity", "Rent", "Maintenance", "Stationery", "Other"] },
+        "amount": { "type": "integer" },
+        "expenseDate": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Bank Transfer", "Other"] },
+        "paidTo": { "type": "string" },
+        "referenceNo": { "type": "string" },
+        "notes": { "type": "string" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "expenseDate", "paymentMethod", "createdAt", "updatedAt"]
+    },
+    "InventoryItemRecord": {
+      "title": "InventoryItemRecord",
+      "description": "Institute physical asset or classroom equipment record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Furniture", "Desks & Chairs", "Computers & Electronics", "Stationery", "Books", "Classroom Resources"] },
+        "quantity": { "type": "integer" },
+        "unitCost": { "type": "integer" },
+        "purchaseDate": { "type": "string" },
+        "vendor": { "type": "string" },
+        "condition": { "type": "string", "enum": ["Good", "Needs Repair", "Damaged", "Retired"] },
+        "location": { "type": "string" },
+        "maintenanceHistory": { "type": "array" },
+        "demoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "quantity", "condition", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": { "schema": { "$ref": "#/entities/InstituteSettings" }, "description": "Institute settings profile document" },
+    "/users/{userId}/classes/{classId}": { "schema": { "$ref": "#/entities/SchoolClass" }, "description": "Classes 1st to 12th" },
+    "/users/{userId}/subjects/{subjectId}": { "schema": { "$ref": "#/entities/SubjectRecord" }, "description": "Subjects per class" },
+    "/users/{userId}/students/{studentId}": { "schema": { "$ref": "#/entities/StudentRecord" }, "description": "Students directory" },
+    "/users/{userId}/teachers/{teacherId}": { "schema": { "$ref": "#/entities/TeacherRecord" }, "description": "Teachers and staff directory" },
+    "/users/{userId}/staffLeaves/{leaveId}": { "schema": { "$ref": "#/entities/StaffLeaveRecord" }, "description": "Staff leave records" },
+    "/users/{userId}/staffRoles/{roleId}": { "schema": { "$ref": "#/entities/StaffRoleRecord" }, "description": "Future staff roles and permissions" },
+    "/users/{userId}/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Student and staff daily attendance" },
+    "/users/{userId}/feeStructures/{structureId}": { "schema": { "$ref": "#/entities/FeeStructureRecord" }, "description": "Class-wise fee structures" },
+    "/users/{userId}/feePlans/{planId}": { "schema": { "$ref": "#/entities/StudentFeePlan" }, "description": "Student-specific fee plans" },
+    "/users/{userId}/feePayments/{paymentId}": { "schema": { "$ref": "#/entities/FeePaymentRecord" }, "description": "Manually recorded fee payments" },
+    "/users/{userId}/exams/{examId}": { "schema": { "$ref": "#/entities/ExamRecord" }, "description": "Examinations and tests" },
+    "/users/{userId}/examMarks/{markId}": { "schema": { "$ref": "#/entities/ExamMarkRecord" }, "description": "Student exam marks" },
+    "/users/{userId}/homework/{homeworkId}": { "schema": { "$ref": "#/entities/HomeworkRecord" }, "description": "Homework and assignments" },
+    "/users/{userId}/studyMaterials/{materialId}": { "schema": { "$ref": "#/entities/StudyMaterialRecord" }, "description": "Study materials and notes" },
+    "/users/{userId}/libraryBooks/{bookId}": { "schema": { "$ref": "#/entities/LibraryBookRecord" }, "description": "Library book catalog" },
+    "/users/{userId}/libraryIssues/{issueId}": { "schema": { "$ref": "#/entities/LibraryIssueRecord" }, "description": "Library issue and return records" },
+    "/users/{userId}/timetable/{entryId}": { "schema": { "$ref": "#/entities/TimetableEntryRecord" }, "description": "Weekly timetable lectures" },
+    "/users/{userId}/calendarEvents/{eventId}": { "schema": { "$ref": "#/entities/CalendarEventRecord" }, "description": "Academic calendar events and holidays" },
+    "/users/{userId}/announcements/{announcementId}": { "schema": { "$ref": "#/entities/AnnouncementRecord" }, "description": "Institute announcements and notices" },
+    "/users/{userId}/expenses/{expenseId}": { "schema": { "$ref": "#/entities/ExpenseRecord" }, "description": "Daily expenses and salary payments" },
+    "/users/{userId}/inventory/{itemId}": { "schema": { "$ref": "#/entities/InventoryItemRecord" }, "description": "Institute assets and inventory" }
+  }
+}

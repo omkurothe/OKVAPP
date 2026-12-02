@@ -1,0 +1,6 @@
+{
+  "name": "OK Vision Institute",
+  "description": "Complete Coaching Institute Management System for OK Vision Institute covering Classes 1st to 12th across all 17 administrative, academic, and financial modules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
