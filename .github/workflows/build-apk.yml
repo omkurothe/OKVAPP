@@ -61,28 +61,64 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.3.1'
+          validate-wrappers: false
+
+      - name: Verify Gradle environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          which gradle
+          gradle --version | grep -F "Gradle 9.3.1" || {
+            echo "::error::Expected Gradle 9.3.1 on PATH."
+            gradle --version
+            exit 1
+          }
 
       - name: Prepare Android SDK 36.1 and licenses
         shell: bash
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "${GITHUB_ENV}"
+
           SDKMANAGER=""
           if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
             SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
-          elif command -v sdkmanager >/dev/null 2>&1; then
-            SDKMANAGER="$(command -v sdkmanager)"
+          else
+            FOUND_SM="$(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [ -n "${FOUND_SM}" ] && [ -x "${FOUND_SM}" ]; then
+              SDKMANAGER="${FOUND_SM}"
+            elif command -v sdkmanager >/dev/null 2>&1; then
+              SDKMANAGER="$(command -v sdkmanager)"
+            fi
           fi
 
-          if [ -n "${SDKMANAGER}" ]; then
-            echo "Using sdkmanager: ${SDKMANAGER}"
-            yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null 2>&1 || true
-            if [ ! -d "${SDK_ROOT}/platforms/android-36.1" ]; then
-              echo "Installing Android SDK platform android-36.1..."
-              yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" "platforms;android-36.1" || true
-            fi
+          if [ -z "${SDKMANAGER}" ]; then
+            echo "::error::Android sdkmanager not found under ${SDK_ROOT}."
+            exit 1
+          fi
+
+          echo "Using sdkmanager: ${SDKMANAGER}"
+          (set +o pipefail; yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null 2>&1 || true)
+
+          PACKAGES=()
+          if [ ! -d "${SDK_ROOT}/platforms/android-36.1" ]; then
+            PACKAGES+=("platforms;android-36.1")
+          fi
+          if [ ! -d "${SDK_ROOT}/build-tools/36.0.0" ]; then
+            PACKAGES+=("build-tools;36.0.0")
+          fi
+          if [ "${#PACKAGES[@]}" -gt 0 ]; then
+            echo "Installing required Android SDK packages: ${PACKAGES[*]}"
+            "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --install "${PACKAGES[@]}"
           else
-            echo "::warning::sdkmanager not found; continuing with runner default Android SDK."
+            echo "Android SDK platform 36.1 and build-tools 36.0.0 already installed."
+          fi
+
+          if [ ! -d "${SDK_ROOT}/platforms/android-36.1" ]; then
+            echo "::error::Android SDK platform android-36.1 is still missing after installation."
+            exit 1
           fi
 
       - name: Create temporary debug keystore
