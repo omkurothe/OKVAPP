@@ -62,7 +62,7 @@ data class InstituteUiState(
 )
 
 class InstituteViewModel(
-    private val repository: InstituteRepository,
+    private val repository: InstituteDataStore,
     private val currentUserId: String
 ) : ViewModel() {
 

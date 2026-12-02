@@ -23,7 +23,7 @@ import org.json.JSONObject
 class InstituteRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth
-) {
+) : InstituteDataStore {
     // Convenience constructor resolving the provisioned named database ID (NEVER (default))
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
@@ -65,7 +65,7 @@ class InstituteRepository(
         )
     }
 
-    fun observeSettings(userId: String): Flow<InstituteSettings> = flow {
+    override fun observeSettings(userId: String): Flow<InstituteSettings> = flow {
         val uid = requireUserId()
         check(uid == userId) { "Session user mismatch" }
         val path = "users/$uid/settings/institute"
@@ -94,31 +94,31 @@ class InstituteRepository(
         )
     }
 
-    fun observeClasses(userId: String): Flow<List<SchoolClass>> = observeCollection(userId, "classes")
-    fun observeSubjects(userId: String): Flow<List<SubjectRecord>> = observeCollection(userId, "subjects")
-    fun observeStudents(userId: String): Flow<List<StudentRecord>> = observeCollection(userId, "students")
-    fun observeTeachers(userId: String): Flow<List<TeacherRecord>> = observeCollection(userId, "teachers")
-    fun observeStaffLeaves(userId: String): Flow<List<StaffLeaveRecord>> = observeCollection(userId, "staffLeaves")
-    fun observeStaffRoles(userId: String): Flow<List<StaffRoleRecord>> = observeCollection(userId, "staffRoles")
-    fun observeAttendance(userId: String): Flow<List<AttendanceRecord>> = observeCollection(userId, "attendance")
-    fun observeFeeStructures(userId: String): Flow<List<FeeStructureRecord>> = observeCollection(userId, "feeStructures")
-    fun observeFeePlans(userId: String): Flow<List<StudentFeePlan>> = observeCollection(userId, "feePlans")
-    fun observeFeePayments(userId: String): Flow<List<FeePaymentRecord>> = observeCollection(userId, "feePayments")
-    fun observeExams(userId: String): Flow<List<ExamRecord>> = observeCollection(userId, "exams")
-    fun observeExamMarks(userId: String): Flow<List<ExamMarkRecord>> = observeCollection(userId, "examMarks")
-    fun observeHomework(userId: String): Flow<List<HomeworkRecord>> = observeCollection(userId, "homework")
-    fun observeStudyMaterials(userId: String): Flow<List<StudyMaterialRecord>> = observeCollection(userId, "studyMaterials")
-    fun observeLibraryBooks(userId: String): Flow<List<LibraryBookRecord>> = observeCollection(userId, "libraryBooks")
-    fun observeLibraryIssues(userId: String): Flow<List<LibraryIssueRecord>> = observeCollection(userId, "libraryIssues")
-    fun observeTimetable(userId: String): Flow<List<TimetableEntryRecord>> = observeCollection(userId, "timetable")
-    fun observeCalendarEvents(userId: String): Flow<List<CalendarEventRecord>> = observeCollection(userId, "calendarEvents")
-    fun observeAnnouncements(userId: String): Flow<List<AnnouncementRecord>> = observeCollection(userId, "announcements")
-    fun observeExpenses(userId: String): Flow<List<ExpenseRecord>> = observeCollection(userId, "expenses")
-    fun observeInventory(userId: String): Flow<List<InventoryItemRecord>> = observeCollection(userId, "inventory")
+    override fun observeClasses(userId: String): Flow<List<SchoolClass>> = observeCollection(userId, "classes")
+    override fun observeSubjects(userId: String): Flow<List<SubjectRecord>> = observeCollection(userId, "subjects")
+    override fun observeStudents(userId: String): Flow<List<StudentRecord>> = observeCollection(userId, "students")
+    override fun observeTeachers(userId: String): Flow<List<TeacherRecord>> = observeCollection(userId, "teachers")
+    override fun observeStaffLeaves(userId: String): Flow<List<StaffLeaveRecord>> = observeCollection(userId, "staffLeaves")
+    override fun observeStaffRoles(userId: String): Flow<List<StaffRoleRecord>> = observeCollection(userId, "staffRoles")
+    override fun observeAttendance(userId: String): Flow<List<AttendanceRecord>> = observeCollection(userId, "attendance")
+    override fun observeFeeStructures(userId: String): Flow<List<FeeStructureRecord>> = observeCollection(userId, "feeStructures")
+    override fun observeFeePlans(userId: String): Flow<List<StudentFeePlan>> = observeCollection(userId, "feePlans")
+    override fun observeFeePayments(userId: String): Flow<List<FeePaymentRecord>> = observeCollection(userId, "feePayments")
+    override fun observeExams(userId: String): Flow<List<ExamRecord>> = observeCollection(userId, "exams")
+    override fun observeExamMarks(userId: String): Flow<List<ExamMarkRecord>> = observeCollection(userId, "examMarks")
+    override fun observeHomework(userId: String): Flow<List<HomeworkRecord>> = observeCollection(userId, "homework")
+    override fun observeStudyMaterials(userId: String): Flow<List<StudyMaterialRecord>> = observeCollection(userId, "studyMaterials")
+    override fun observeLibraryBooks(userId: String): Flow<List<LibraryBookRecord>> = observeCollection(userId, "libraryBooks")
+    override fun observeLibraryIssues(userId: String): Flow<List<LibraryIssueRecord>> = observeCollection(userId, "libraryIssues")
+    override fun observeTimetable(userId: String): Flow<List<TimetableEntryRecord>> = observeCollection(userId, "timetable")
+    override fun observeCalendarEvents(userId: String): Flow<List<CalendarEventRecord>> = observeCollection(userId, "calendarEvents")
+    override fun observeAnnouncements(userId: String): Flow<List<AnnouncementRecord>> = observeCollection(userId, "announcements")
+    override fun observeExpenses(userId: String): Flow<List<ExpenseRecord>> = observeCollection(userId, "expenses")
+    override fun observeInventory(userId: String): Flow<List<InventoryItemRecord>> = observeCollection(userId, "inventory")
 
     // ---- Generic Safe CRUD Helpers ----
 
-    suspend fun createDoc(collectionName: String, payload: Map<String, Any>, customId: String? = null): Result<String> {
+    override suspend fun createDoc(collectionName: String, payload: Map<String, Any>, customId: String?): Result<String> {
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/$collectionName"
         return try {
             val uid = requireUserId()
@@ -138,7 +138,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun updateDoc(collectionName: String, docId: String, payload: Map<String, Any>): Result<Unit> {
+    override suspend fun updateDoc(collectionName: String, docId: String, payload: Map<String, Any>): Result<Unit> {
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/$collectionName/$docId"
         return try {
             val uid = requireUserId()
@@ -155,7 +155,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun deleteDoc(collectionName: String, docId: String): Result<Unit> {
+    override suspend fun deleteDoc(collectionName: String, docId: String): Result<Unit> {
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/$collectionName/$docId"
         return try {
             val uid = requireUserId()
@@ -172,7 +172,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun saveSettings(settings: InstituteSettings): Result<Unit> {
+    override suspend fun saveSettings(settings: InstituteSettings): Result<Unit> {
         var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/settings/institute"
         return try {
             val uid = requireUserId()
@@ -194,7 +194,7 @@ class InstituteRepository(
     }
 
     // Atomic fee payment recording + plan balance increment (manual payments only)
-    suspend fun recordFeePayment(
+    override suspend fun recordFeePayment(
         payment: FeePaymentRecord,
         plan: StudentFeePlan
     ): Result<String> {
@@ -225,7 +225,7 @@ class InstituteRepository(
     }
 
     // Issue library book + decrement availableCopies atomically
-    suspend fun issueLibraryBook(book: LibraryBookRecord, issue: LibraryIssueRecord): Result<Unit> {
+    override suspend fun issueLibraryBook(book: LibraryBookRecord, issue: LibraryIssueRecord): Result<Unit> {
         var path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/libraryIssues"
         return try {
             val uid = requireUserId()
@@ -253,7 +253,7 @@ class InstituteRepository(
     }
 
     // Return library book + increment availableCopies atomically
-    suspend fun returnLibraryBook(issue: LibraryIssueRecord, book: LibraryBookRecord?, returnDate: String): Result<Unit> {
+    override suspend fun returnLibraryBook(issue: LibraryIssueRecord, book: LibraryBookRecord?, returnDate: String): Result<Unit> {
         var path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/libraryIssues/${issue.id}"
         return try {
             val uid = requireUserId()
@@ -289,7 +289,7 @@ class InstituteRepository(
     }
 
     // Batch-save daily attendance with edit history audit trail
-    suspend fun saveAttendanceBatch(records: List<Pair<String?, AttendanceRecord>>): Result<Unit> {
+    override suspend fun saveAttendanceBatch(records: List<Pair<String?, AttendanceRecord>>): Result<Unit> {
         val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/attendance"
         return try {
             val uid = requireUserId()
@@ -316,7 +316,7 @@ class InstituteRepository(
     }
 
     // Batch promote active students from one class to the next class/session
-    suspend fun promoteStudents(
+    override suspend fun promoteStudents(
         students: List<StudentRecord>,
         nextClass: String,
         nextSession: String,
@@ -354,7 +354,7 @@ class InstituteRepository(
 
     // ---- Clearly Labeled Demo Dataset Seeder & Complete Cleaner ----
 
-    suspend fun loadDemoData(today: String, activeSession: String): Result<Unit> {
+    override suspend fun loadDemoData(today: String, activeSession: String): Result<Unit> {
         val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/demoSeed"
         return try {
             val uid = requireUserId()
@@ -506,7 +506,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun clearDemoData(): Result<Int> {
+    override suspend fun clearDemoData(): Result<Int> {
         val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/clearDemo"
         return try {
             val uid = requireUserId()
@@ -537,7 +537,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun exportFullBackupJson(): Result<String> {
+    override suspend fun exportFullBackupJson(): Result<String> {
         val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/backup"
         return try {
             val uid = requireUserId()
@@ -575,7 +575,7 @@ class InstituteRepository(
         }
     }
 
-    suspend fun restoreBackupJson(jsonText: String): Result<Int> {
+    override suspend fun restoreBackupJson(jsonText: String): Result<Int> {
         val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/restore"
         return try {
             val uid = requireUserId()

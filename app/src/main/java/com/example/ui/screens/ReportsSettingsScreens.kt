@@ -967,6 +967,7 @@ fun SettingsScreen(
 
         // 6. Admin Account & Security
         item {
+            val isLocalMode = adminEmail.equals("Local Device Storage", ignoreCase = true)
             SaasCard {
                 Text("Institute Admin Account", style = MaterialTheme.typography.titleMedium, color = CharcoalInk)
                 Spacer(Modifier.height(10.dp))
@@ -986,18 +987,35 @@ fun SettingsScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(adminName.ifBlank { "Institute Admin" }, style = MaterialTheme.typography.titleSmall, color = CharcoalInk)
-                        Text(adminEmail.ifBlank { "Signed in via Google" }, style = MaterialTheme.typography.bodySmall, color = SlateSecondary)
-                        Text("Cloud sync active • Firebase Firestore", style = MaterialTheme.typography.labelSmall, color = EmeraldText)
+                        Text(
+                            if (isLocalMode) "On-device institute storage" else adminEmail.ifBlank { "Signed in via Google" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SlateSecondary
+                        )
+                        Text(
+                            if (isLocalMode) "Local storage active • Saved on this device"
+                            else "Cloud sync active • Firebase Firestore",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isLocalMode) IceBluePrimary else EmeraldText
+                        )
                     }
-                    OutlinedButton(
-                        onClick = { showSignOutConfirm = true },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RoseText),
-                        modifier = Modifier.testTag("sign_out_button")
-                    ) {
-                        Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Sign Out")
+                    if (isLocalMode) {
+                        StatusPill(
+                            text = "Offline Ready",
+                            containerColor = IceBlueContainer,
+                            contentColor = IceBlueDeep
+                        )
+                    } else {
+                        OutlinedButton(
+                            onClick = { showSignOutConfirm = true },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = RoseText),
+                            modifier = Modifier.testTag("sign_out_button")
+                        ) {
+                            Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Sign Out")
+                        }
                     }
                 }
             }

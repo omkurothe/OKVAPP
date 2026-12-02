@@ -1,24 +1,14 @@
 package com.example
 
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,10 +18,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.authStateFlow
 import com.example.auth.signOutAdmin
 import com.example.data.InstituteRepository
+import com.example.data.LocalInstituteRepository
 import com.example.ui.InstituteAppShell
-import com.example.ui.components.SaasCard
 import com.example.ui.screens.AuthScreen
-import com.example.ui.theme.*
+import com.example.ui.theme.OkVisionTheme
 import com.example.viewmodel.InstituteViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
@@ -44,7 +34,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Log.i(TAG, "MainActivity.onCreate started")
         try {
-            enableEdgeToEdge()
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.light(
+                    Color.TRANSPARENT,
+                    Color.TRANSPARENT
+                ),
+                navigationBarStyle = SystemBarStyle.light(
+                    Color.TRANSPARENT,
+                    Color.TRANSPARENT
+                )
+            )
         } catch (t: Throwable) {
             Log.w(TAG, "enableEdgeToEdge skipped: ${t.message}")
         }
@@ -55,32 +54,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             OkVisionTheme {
                 var firebaseReady by remember { mutableStateOf(initialFirebaseReady) }
-                var startupIssue by remember {
-                    mutableStateOf(
-                        if (initialFirebaseReady) null
-                        else (application as? OkVisionApplication)?.firebaseInitError
-                            ?: "Firebase configuration (app/google-services.json) is missing in this APK build."
-                    )
-                }
 
-                if (!firebaseReady) {
-                    StartupConfigurationFallbackScreen(
-                        errorDetail = startupIssue ?: "Firebase could not be initialized.",
-                        onRetry = {
-                            val ok = checkOrInitFirebase()
-                            firebaseReady = ok
-                            startupIssue = if (ok) null else (application as? OkVisionApplication)?.firebaseInitError
-                                ?: "Firebase configuration (app/google-services.json) is still unavailable."
-                        }
-                    )
-                } else {
+                if (firebaseReady) {
                     AuthenticatedInstituteRoot(
-                        onFatalStartupError = { msg ->
-                            Log.e(TAG, "Fatal startup error in root: $msg")
-                            startupIssue = msg
+                        onFallbackToLocal = { reason ->
+                            Log.w(TAG, "Switching to local on-device storage: $reason")
                             firebaseReady = false
                         }
                     )
+                } else {
+                    LocalOfflineInstituteRoot()
                 }
             }
         }
@@ -107,7 +90,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AuthenticatedInstituteRoot(
-    onFatalStartupError: (String) -> Unit
+    onFallbackToLocal: (String) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -121,7 +104,7 @@ private fun AuthenticatedInstituteRoot(
 
     if (firebaseAuth == null) {
         LaunchedEffect(Unit) {
-            onFatalStartupError("Firebase Authentication service failed to initialize.")
+            onFallbackToLocal("Firebase Authentication service unavailable.")
         }
         return
     }
@@ -164,78 +147,25 @@ private fun AuthenticatedInstituteRoot(
 }
 
 @Composable
-private fun StartupConfigurationFallbackScreen(
-    errorDetail: String,
-    onRetry: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(CanvasOffWhite)
-            .safeDrawingPadding()
-            .padding(24.dp)
-            .testTag("startup_config_fallback_screen"),
-        contentAlignment = Alignment.Center
-    ) {
-        SaasCard(
-            modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth(),
-            borderColor = IceBlueBorder,
-            contentPadding = PaddingValues(28.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CloudOff,
-                    contentDescription = "Configuration required",
-                    tint = IceBluePrimary,
-                    modifier = Modifier.size(44.dp)
+private fun LocalOfflineInstituteRoot() {
+    val vm: InstituteViewModel = viewModel(
+        key = "local_admin",
+        factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY]!!
+                InstituteViewModel(
+                    repository = LocalInstituteRepository(app.applicationContext),
+                    currentUserId = "local_admin"
                 )
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = "OK Vision Institute",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = CharcoalInk,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Cloud Backend Setup Required",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = IceBlueDeep,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = RoseBg,
-                    border = BorderStroke(1.dp, RoseText.copy(alpha = 0.25f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = errorDetail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = RoseText,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "Ensure app/google-services.json is included in the repository when building the APK so Firebase Authentication and Firestore can initialize.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SlateSecondary,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(20.dp))
-                Button(
-                    onClick = onRetry,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth().testTag("retry_startup_button")
-                ) {
-                    Text("Retry Initialization")
-                }
             }
         }
-    }
+    )
+    InstituteAppShell(
+        viewModel = vm,
+        adminName = "Institute Admin",
+        adminEmail = "Local Device Storage",
+        onSignOut = {
+            vm.emitMessage("Running in Local Device Storage mode — all institute data is saved on this device.")
+        }
+    )
 }
